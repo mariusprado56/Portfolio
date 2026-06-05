@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Marius Prado — Data Science</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --bg2: #111318;
+      --bg3: #191c24;
+      --surface: #1e2130;
+      --border: #2a2f42;
+      --accent: #c8a96e;
+      --accent2: #7fa8d4;
+      --accent3: #9e7dd6;
+      --text: #e8e4dc;
+      --muted: #8a8fa8;
+      --dim: #3e4358;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* ─── SCROLLBAR ─── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 2px; }
+
+    /* ─── NAV ─── */
+    nav.topnav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      background: rgba(11,12,16,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 120px 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 700px 500px at 70% 50%, rgba(127,168,212,0.07) 0%, transparent 70%),
+        radial-gradient(ellipse 400px 400px at 20% 80%, rgba(200,169,110,0.05) 0%, transparent 60%);
+    }
+
+    .hero-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: 0.2;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      width: 32px; height: 1px;
+      background: var(--accent);
+    }
+
+    .hero-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3.5rem, 7vw, 6rem);
+      font-weight: 900;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+    }
+
+    .hero-name span {
+      display: block;
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .hero-title {
+      font-size: 1rem;
+      color: var(--muted);
+      font-weight: 300;
+      margin: 24px 0 40px;
+      max-width: 400px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .btn-primary:hover {
+      background: #e0bf82;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(200,169,110,0.3);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 16px;
+      opacity: 0;
+      animation: fadeIn 1s 1s forwards;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 22px 28px;
+      width: 220px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--accent);
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .stat-card:nth-child(2) { margin-right: 40px; }
+    .stat-card:nth-child(2)::before { background: var(--accent2); }
+    .stat-card:nth-child(2) .stat-num { color: var(--accent2); }
+    .stat-card:nth-child(3) { margin-right: 0; }
+    .stat-card:nth-child(3)::before { background: var(--accent3); }
+    .stat-card:nth-child(3) .stat-num { color: var(--accent3); }
+
+    /* ─── SECTIONS ─── */
+    .section {
+      padding: 100px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 24px;
+      margin-bottom: 64px;
+    }
+
+    .section-num {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      line-height: 1.1;
+    }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+      margin-left: auto;
+    }
+
+    /* ─── ABOUT ─── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .about-text p {
+      font-size: 1.05rem;
+      line-height: 1.85;
+      color: #c8c4bc;
+      margin-bottom: 20px;
+    }
+
+    .about-text p strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .about-cta {
+      display: flex;
+      gap: 16px;
+      margin-top: 36px;
+      flex-wrap: wrap;
+    }
+
+    .skills-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .skill-group-title {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      padding: 5px 14px;
+      border: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.05em;
+      transition: all 0.2s;
+    }
+
+    .tag:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ─── SAE CARDS ─── */
+    .sae-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sae-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .sae-card:hover {
+      border-color: var(--accent);
+    }
+
+    .sae-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 36px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sae-header-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .sae-code {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      min-width: 80px;
+    }
+
+    .sae-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .sae-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 3px 12px;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .chip-treat { background: rgba(200,169,110,0.12); color: var(--accent); border: 1px solid rgba(200,169,110,0.3); }
+    .chip-analyze { background: rgba(127,168,212,0.12); color: var(--accent2); border: 1px solid rgba(127,168,212,0.3); }
+    .chip-model { background: rgba(158,125,214,0.12); color: var(--accent3); border: 1px solid rgba(158,125,214,0.3); }
+    .chip-value { background: rgba(100,200,150,0.12); color: #6dc896; border: 1px solid rgba(100,200,150,0.3); }
+
+    .sae-arrow {
+      color: var(--muted);
+      font-size: 1.2rem;
+      transition: transform 0.3s;
+    }
+
+    .sae-card.open .sae-arrow {
+      transform: rotate(90deg);
+    }
+
+    .sae-body {
+      display: none;
+      padding: 0 36px 36px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sae-card.open .sae-body {
+      display: block;
+    }
+
+    .sae-body p {
+      font-size: 0.92rem;
+      line-height: 1.8;
+      color: #a8a4b8;
+      margin-top: 24px;
+      margin-bottom: 16px;
+    }
+
+    .sae-body p strong { color: var(--text); font-weight: 500; }
+
+    .sae-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tools-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ─── STAGE ─── */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .stage-block {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .stage-block:hover {
+      border-color: var(--accent2);
+      transform: translateY(-4px);
+    }
+
+    .stage-block-accent {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+    }
+
+    .stage-block h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .stage-sub {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      margin-top: 6px;
+    }
+
+    .stage-block p {
+      font-size: 0.9rem;
+      line-height: 1.75;
+      color: #9a96a8;
+      margin-top: 10px;
+    }
+
+    .stage-full {
+      grid-column: 1 / -1;
+    }
+
+    .stage-context {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 28px 36px;
+      margin-bottom: 40px;
+    }
+
+    .stage-context p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 60px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--dim);
+      font-size: 0.8rem;
+    }
+
+    footer span { font-family: 'DM Mono', monospace; }
+
+    .contact-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .contact-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      transition: color 0.2s;
+    }
+
+    .contact-links a:hover { color: var(--accent); }
+
+    /* ─── DIVIDER ─── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 60px;
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav.topnav { padding: 18px 24px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 100px 24px 60px; }
+      .hero-visual { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+      .stat-card { margin-right: 0 !important; }
+      .section { padding: 60px 24px; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .stage-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 16px; padding: 32px 24px; }
+      .sae-header { padding: 20px 20px; }
+      .sae-body { padding: 0 20px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="topnav">
+    <div class="nav-logo">MP</div>
+    <ul class="nav-links">
+      <li><a href="#about">À propos</a></li>
+      <li><a href="#sae">Projets SAÉ</a></li>
+      <li><a href="#stage">Stages</a></li>
+    </ul>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid-lines"></div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">Portfolio — BUT3 Science des Données</div>
+      <h1 class="hero-name">
+        Marius
+        <span>Prado</span>
+      </h1>
+      <p class="hero-title">
+        Étudiant en 3ème année de BUT Science des Données à l'IUT de Vannes. 
+        Passionné par la modélisation statistique, la data visualisation et l'extraction de valeur depuis les données.
+      </p>
+      <div class="hero-cta">
+        <a href="#about" class="btn-primary">En savoir plus →</a>
+        <a href="#sae" class="btn-secondary">Voir mes projets</a>
+        <a href="#stage" class="btn-secondary">Voir mes stages</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="stat-card">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Années de formation</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">10+</div>
+        <div class="stat-label">Projets réalisés</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">2</div>
+        <div class="stat-label">Stages professionnels</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="section-header reveal">
+      <span class="section-num">01</span>
+      <h2 class="section-title">À propos de moi</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>
+          Je m'appelle <strong>Marius Prado</strong> et je suis actuellement en fin de troisième année de BUT Science des Données à l'IUT de Vannes. 
+          Ce parcours m'a progressivement formé à l'ensemble du cycle de vie de la donnée : de l'extraction et du traitement jusqu'à la modélisation et la valorisation.
+        </p>
+        <p>
+          Au fil des SAÉ et de mes stages, j'ai développé des compétences solides en <strong>Python</strong>, <strong>R</strong>, <strong>SQL</strong> et en <strong>Power BI</strong>. 
+          J'ai appris à construire des modèles statistiques robustes, à créer des tableaux de bord interactifs et à communiquer des analyses à des interlocuteurs non techniques.
+        </p>
+        <p>
+          Ce qui m'anime, c'est la capacité des données à raconter des histoires et à éclairer des décisions concrètes. 
+          Cette conviction s'est renforcée lors de mes expériences professionnelles, où j'ai pu mesurer l'impact direct de mon travail sur le quotidien des équipes métier.
+        </p>
+        <div class="about-cta">
+          <a href="https://www.linkedin.com/in/marius-prado-060451297/" target="_blank" class="btn-primary" style="background: #0077b5; color: white;">Mon Profil LinkedIn</a>
+          <a href="Marius%20Prado%20CV.pdf" target="_blank" class="btn-secondary">Télécharger mon CV</a>
+        </div>
+      </div>
+
+      <div class="skills-grid reveal">
+        <div>
+          <div class="skill-group-title">Langages & outils</div>
+          <div class="skill-tags">
+            <span class="tag">Python</span>
+            <span class="tag">R</span>
+            <span class="tag">SQL</span>
+            <span class="tag">Jupyter</span>
+            <span class="tag">Power Query</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-title">Visualisation & BI</div>
+          <div class="skill-tags">
+            <span class="tag">Power BI</span>
+            <span class="tag">Geokey</span>
+            <span class="tag">DBeaver</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-title">Compétences PN</div>
+          <div class="skill-tags">
+            <span class="tag">Traiter</span>
+            <span class="tag">Analyser</span>
+            <span class="tag">Modéliser</span>
+            <span class="tag">Valoriser</span>
+          </div>
+        </div>
+        <div>
+          <div class="skill-group-title">Formation</div>
+          <div class="skill-tags">
+            <span class="tag">IUT Vannes</span>
+            <span class="tag">BUT SD — 2023–2026</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section class="section" id="sae">
+    <div class="section-header reveal">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Projets SAÉ</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="sae-list reveal">
+
+      <div class="sae-card">
+        <div class="sae-header" onclick="toggleSAE(this)">
+          <div class="sae-header-left">
+            <span class="sae-code">SAÉ 1.02</span>
+            <span class="sae-name">Écriture et lecture de fichiers de données</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div class="sae-chips">
+              <span class="chip chip-treat">Traiter</span>
+            </div>
+            <span class="sae-arrow">›</span>
+          </div>
+        </div>
+        <div class="sae-body">
+          <p>
+            Premier projet significatif du parcours, réalisé dès la première année. Il consistait à manipuler des données structurées 
+            en <strong>Python</strong> via Jupyter Notebook : lecture de fichiers, extraction d'informations (dates, éléments textuels), reformatage et organisation 
+            des données à l'aide de structures comme les dictionnaires.
+          </p>
+          <p>
+            Ce projet a représenté mon entrée concrète dans la compétence « Traiter » et m'a permis d'acquérir les bases du traitement de données 
+            qui se retrouvent aujourd'hui dans l'ensemble de mes travaux. J'y ai développé une rigueur méthodologique face aux premières difficultés rencontrées.
+          </p>
+          <div class="sae-tools">
+            <span class="tools-label">Outils :</span>
+            <span class="tag">Python</span>
+            <span class="tag">Jupyter Notebook</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sae-card">
+        <div class="sae-header" onclick="toggleSAE(this)">
+          <div class="sae-header-left">
+            <span class="sae-code">SAÉ 2.06</span>
+            <span class="sae-name">Reporting et datavisualisation — Banque Populaire</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div class="sae-chips">
+              <span class="chip chip-treat">Traiter</span>
+              <span class="chip chip-analyze">Analyser</span>
+              <span class="chip chip-value">Valoriser</span>
+            </div>
+            <span class="sae-arrow">›</span>
+          </div>
+        </div>
+        <div class="sae-body">
+          <p>
+            Projet réalisé pour la <strong>Banque Populaire du Grand Ouest</strong>, en collaboration avec M. Moreau. 
+            L'objectif était d'identifier le profil type d'un client apportant de l'<strong>argent frais</strong> (nouveau capital entrant dans le circuit bancaire). 
+            J'ai participé à la sélection, la structuration et l'interprétation des variables clés du jeu de données fourni.
+          </p>
+          <p>
+            J'ai mené des analyses descriptives approfondies — croisements d'encours, corrélations, régressions sous R — pour dégager des tendances 
+            et des relations entre variables. La phase de valorisation s'est concrétisée par la construction d'un <strong>tableau de bord Power BI</strong> interactif 
+            présentant le portrait-robot client, ainsi que par la rédaction d'un rapport final et la conception d'un poster de restitution adapté à un public non technique.
+          </p>
+          <div class="sae-tools">
+            <span class="tools-label">Outils :</span>
+            <span class="tag">R</span>
+            <span class="tag">Power BI</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sae-card">
+        <div class="sae-header" onclick="toggleSAE(this)">
+          <div class="sae-header-left">
+            <span class="sae-code">SAÉ 3.03</span>
+            <span class="sae-name">Analyse de séries temporelles</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div class="sae-chips">
+              <span class="chip chip-treat">Traiter</span>
+              <span class="chip chip-model">Modéliser</span>
+            </div>
+            <span class="sae-arrow">›</span>
+          </div>
+        </div>
+        <div class="sae-body">
+          <p>
+            Ce projet portait sur l'analyse d'un indice économique sur la période <strong>1996–2024</strong>. 
+            À partir d'une étude visuelle approfondie (courbe d'évolution, statistiques descriptives, écart-type et variations locales), 
+            j'ai identifié plusieurs <strong>ruptures structurelles</strong> majeures dans la série : la crise de 2008, la pandémie de COVID-19 en 2020, 
+            et les perturbations liées à la guerre en Ukraine à partir de 2021.
+          </p>
+          <p>
+            J'ai segmenté la série en trois sous-périodes (1996–2012, 2012–2020, 2021–2024) afin d'adapter l'analyse à des contextes économiques distincts.
+            J'ai ensuite comparé deux fenêtres temporelles pour calibrer un <strong>modèle de lissage exponentiel Holt-Winters</strong>. 
+            Cette comparaison a mis en évidence qu'une série plus longue (2012–2023) produisait des prévisions plus stables et fiables qu'une fenêtre courte (2020–2023), 
+            qui générait des fluctuations exagérées et des intervalles de confiance trop larges.
+          </p>
+          <div class="sae-tools">
+            <span class="tools-label">Outils :</span>
+            <span class="tag">R</span>
+            <span class="tag">Word</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sae-card">
+        <div class="sae-header" onclick="toggleSAE(this)">
+          <div class="sae-header-left">
+            <span class="sae-code">SAÉ 4.01</span>
+            <span class="sae-name">Modélisation — Prédiction FIFA 19</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;">
+            <div class="sae-chips">
+              <span class="chip chip-model">Modéliser</span>
+            </div>
+            <span class="sae-arrow">›</span>
+          </div>
+        </div>
+        <div class="sae-body">
+          <p>
+            Ce projet m'a permis de mettre en œuvre la compétence « Modéliser » sur un jeu de données concret : les statistiques de joueurs FIFA 19. 
+            L'objectif était d'expliquer et de prédire la <strong>note générale d'un joueur</strong> à partir de variables comme sa valeur marchande, son potentiel ou son salaire.
+          </p>
+          <p>
+            J'ai construit et comparé plusieurs modèles de <strong>régression linéaire</strong> (simple puis multiple), validé leur pertinence statistique via les tests 
+            de Fisher et vérifié les hypothèses des modèles avec le test de Breusch-Pagan. 
+            Le critère AIC et le R² ajusté m'ont guidé dans la sélection du meilleur modèle explicatif, permettant d'identifier les facteurs les plus 
+            significatifs pour prédire la performance d'un joueur.
+          </p>
+          <div class="sae-tools">
+            <span class="tools-label">Outils :</span>
+            <span class="tag">R</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <section class="section" id="stage">
+    <div class="section-header reveal">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Expériences en stage</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div style="margin-bottom: 80px;">
+      <h3 style="font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 24px; color: var(--accent); display: flex; align-items: center; gap: 12px;">
+        Observatoire en Pays d'Auray 
+      </h3>
+
+      <div class="stage-context reveal">
+        <p>
+          Cette mission a consisté en l'élaboration et la gestion d'une base de données centralisée sous PostgreSQL pour le pôle Études, avec l'objectif de concevoir un tableau de bord permettant d'assurer le suivi statistique du territoire.
+        </p>
+      </div>
+
+      <div class="stage-grid">
+        <div class="stage-block reveal">
+          <div class="stage-block-accent" style="background: var(--accent);"></div>
+          <h3>Traitement & Automatisation</h3>
+          <div class="stage-sub">Compétence : Traiter</div>
+          <p>
+            Développement de scripts Python (Pandas) pour mettre en place des flux ETL automatisés. Le projet a exigé le nettoyage, le formatage et l'importation de millions de lignes de données provenant de fichiers INSEE hétérogènes (CSV, Zip).
+          </p>
+        </div>
+
+        <div class="stage-block reveal">
+          <div class="stage-block-accent" style="background: var(--accent);"></div>
+          <h3>Modélisation PostgreSQL</h3>
+          <div class="stage-sub">Compétence : Modéliser</div>
+          <p>
+            Structuration de la base de données relationnelle via DBeaver, incluant la conception de schémas spécifiques par thématique (ex : population, logement). L'intégration d'une nomenclature rigoureuse a permis de garantir la pérennité et la clarté du socle de données.
+          </p>
+        </div>
+
+        <div class="stage-block stage-full reveal">
+          <div class="stage-block-accent" style="background: var(--accent);"></div>
+          <h3>Création de Tableaux de Bord avec Geokey</h3>
+          <div class="stage-sub">Compétences : Valoriser · Analyser</div>
+          <p>
+            Exploitation de vues SQL (y compris des vues matérialisées) pour alimenter des indicateurs territoriaux sur Géo Générateur (Geokey). J'ai conçu des tableaux de bord interactifs (cartes, pyramide des âges, graphiques) afin de restituer des données démographiques aux élus et aux agents.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h3 style="font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 24px; color: var(--accent2); display: flex; align-items: center; gap: 12px;">
+        CERFRANCE Brocéliande
+      </h3>
+
+      <div class="stage-context reveal" style="border-left-color: var(--accent2);">
+        <p>
+          Ce stage s'articulait autour de la valorisation des données pour un cabinet d'expertise comptable, en développant des tableaux de bord automatisés visant à faciliter la prise de décision au sein des différents services de l'entreprise (Qualité, Expertise Sociale, Environnement).
+        </p>
+      </div>
+
+      <div class="stage-grid">
+        <div class="stage-block reveal">
+          <div class="stage-block-accent" style="background: var(--accent2);"></div>
+          <h3>Requêtage SQL & DBeaver</h3>
+          <div class="stage-sub">Compétence : Traiter</div>
+          <p>
+            Extraction de données massives directement de l'entrepôt de données interne (logiciel Kinexo) à l'aide de requêtes complexes via DBeaver. Cette collecte de données fut la base de toutes les analyses.
+          </p>
+        </div>
+
+        <div class="stage-block reveal">
+          <div class="stage-block-accent" style="background: var(--accent2);"></div>
+          <h3>Nettoyage avec Power Query</h3>
+          <div class="stage-sub">Compétence : Traiter</div>
+          <p>
+            Transformation et croisement des données à l'aide de Power Query pour garantir l'uniformité des variables extraites (gestion des doublons, fusion de requêtes, colonnes conditionnelles).
+          </p>
+        </div>
+
+        <div class="stage-block stage-full reveal">
+          <div class="stage-block-accent" style="background: var(--accent2);"></div>
+          <h3>Valorisation sur Power BI</h3>
+          <div class="stage-sub">Compétences : Analyser · Valoriser</div>
+          <p>
+            Conception de tableaux de bord interactifs intégrant de nombreux filtres hiérarchiques et des KPIs. L'outil a permis le suivi des réclamations clients, l'identification de prospects pour l'expertise sociale, et la visualisation des ventes pour le service environnement.
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <footer>
+    <span>© 2026 Marius Prado — IUT Vannes, BUT Science des Données</span>
+    <div class="contact-links">
+      <a href="mailto:marius.prado@example.com">contact</a>
+      <a href="https://linkedin.com" target="_blank">linkedin</a>
+    </div>
+  </footer>
+
+  <script>
+    // Accordion SAE
+    function toggleSAE(header) {
+      const card = header.closest('.sae-card');
+      card.classList.toggle('open');
+    }
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
